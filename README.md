@@ -1,12 +1,12 @@
-# Habit Tracker Repo
+# Habit Tracker
 
 This repository contains a simple single-file Habit Tracker web app that stores data in browser localStorage.
 
 Files:
-- `habit-tracker.html` - The single-file app (HTML, CSS, JS)
+- `index.html` - The single-file app (HTML, CSS, JS)
 
 Usage:
-- Open `habit-tracker.html` in a browser to use the app.
+- Open `index.html` in a browser to use the app.
 
 Default Habits:
 - Cups of water
