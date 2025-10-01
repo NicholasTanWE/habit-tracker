@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 400px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 32px 24px 24px 24px;
+    }
+    h1 {
+      text-align: center;
+      color: #2d3a4b;
+      margin-bottom: 24px;
+    }
+    .habit-list {
+      margin-bottom: 24px;
+    }
+    .habit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .habit:last-child {
+      border-bottom: none;
+    }
+    .habit-name {
+      flex: 1;
+      color: #2d3a4b;
+      font-size: 1.05em;
+    }
+    .counter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .counter-btn {
+      background: #e3eafc;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 1.2em;
+      color: #3b5bdb;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .counter-btn:hover {
+      background: #bac8ff;
+    }
+    .count {
+      min-width: 24px;
+      text-align: center;
+      font-weight: bold;
+      color: #495057;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .action-btn {
+      padding: 10px 0;
+      border: none;
+      border-radius: 6px;
+      font-size: 1em;
+      cursor: pointer;
+      background: #e3eafc;
+      color: #3b5bdb;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .action-btn:hover {
+      background: #bac8ff;
+    }
+    .add-btn {
+      background: #51cf66;
+      color: #fff;
+    }
+    .add-btn:hover {
+      background: #37b24d;
+    }
+    .reset-all-btn {
+      background: #ff6b6b;
+      color: #fff;
+    }
+    .reset-all-btn:hover {
+      background: #fa5252;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Habit Tracker</h1>
+    <div class="habit-list" id="habitList"></div>
+    <div class="actions">
+      <button class="action-btn add-btn" id="addHabitBtn">Add New Habit</button>
+      <button class="action-btn" id="resetDayBtn">Reset for New Day</button>
+      <button class="action-btn reset-all-btn" id="resetAllBtn">Reset All Habits</button>
+    </div>
+  </div>
+  <script>
+    const DEFAULT_HABITS = [
+      { name: 'Cups of water', count: 0 },
+      { name: 'Unhealthy food choice', count: 0 }
+    ];
+    const STORAGE_KEY = 'habit-tracker-habits';
+
+    function loadHabits() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (!data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_HABITS));
+        return [...DEFAULT_HABITS];
+      }
+      try {
+        return JSON.parse(data);
+      } catch {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_HABITS));
+        return [...DEFAULT_HABITS];
+      }
+    }
+
+    function saveHabits(habits) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+    }
+
+    function renderHabits() {
+      const habitList = document.getElementById('habitList');
+      habitList.innerHTML = '';
+      habits.forEach((habit, idx) => {
+        const habitDiv = document.createElement('div');
+        habitDiv.className = 'habit';
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'habit-name';
+        nameDiv.textContent = habit.name;
+        const counterDiv = document.createElement('div');
+        counterDiv.className = 'counter';
+        const minusBtn = document.createElement('button');
+        minusBtn.className = 'counter-btn';
+        minusBtn.textContent = '-';
+        minusBtn.onclick = () => {
+          if (habits[idx].count > 0) {
+            habits[idx].count--;
+            saveHabits(habits);
+            renderHabits();
+          }
+        };
+        const countSpan = document.createElement('span');
+        countSpan.className = 'count';
+        countSpan.textContent = habit.count;
+        const plusBtn = document.createElement('button');
+        plusBtn.className = 'counter-btn';
+        plusBtn.textContent = '+';
+        plusBtn.onclick = () => {
+          habits[idx].count++;
+          saveHabits(habits);
+          renderHabits();
+        };
+        counterDiv.appendChild(minusBtn);
+        counterDiv.appendChild(countSpan);
+        counterDiv.appendChild(plusBtn);
+        habitDiv.appendChild(nameDiv);
+        habitDiv.appendChild(counterDiv);
+        habitList.appendChild(habitDiv);
+      });
+    }
+
+    let habits = loadHabits();
+    renderHabits();
+
+    document.getElementById('addHabitBtn').onclick = function() {
+      const name = prompt('Enter the name of the new habit:');
+      if (name && name.trim()) {
+        habits.push({ name: name.trim(), count: 0 });
+        saveHabits(habits);
+        renderHabits();
+      }
+    };
+
+    document.getElementById('resetDayBtn').onclick = function() {
+      habits = habits.map(h => ({ ...h, count: 0 }));
+      saveHabits(habits);
+      renderHabits();
+    };
+
+    document.getElementById('resetAllBtn').onclick = function() {
+      if (confirm('This will delete all custom habits and reset to default. Continue?')) {
+        habits = [...DEFAULT_HABITS];
+        saveHabits(habits);
+        renderHabits();
+      }
+    };
+  </script>
+</body>
+</html>
